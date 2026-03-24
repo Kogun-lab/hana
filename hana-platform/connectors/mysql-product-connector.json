@@ -1,0 +1,23 @@
+{
+  "name": "mysql-product-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.mysql.MySqlConnector",
+    "tasks.max": "1",
+    "database.hostname": "mysql",
+    "database.port": "3306",
+    "database.user": "root",
+    "database.password": "000000",
+    "database.server.id": "5402",
+    "topic.prefix": "hana",
+    "database.include.list": "hana",
+    "table.include.list": "hana.sku_info,hana.base_trademark,hana.base_category1,hana.base_category2,hana.base_category3",
+    "schema.history.internal.kafka.bootstrap.servers": "kafka:29092",
+    "schema.history.internal.kafka.topic": "schema-changes.hana.product",
+    "include.schema.changes": "false",
+    "snapshot.mode": "initial",
+    "transforms": "route",
+    "transforms.route.type": "org.apache.kafka.connect.transforms.RegexRouter",
+    "transforms.route.regex": "hana\\.hana\\.(.*)",
+    "transforms.route.replacement": "product.$1"
+  }
+}

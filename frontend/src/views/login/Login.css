@@ -1,0 +1,131 @@
+.login-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(360px, 420px);
+  gap: 24px;
+  padding: 32px;
+  background:
+    radial-gradient(circle at top left, rgba(255, 196, 97, 0.22), transparent 32%),
+    radial-gradient(circle at right center, rgba(28, 126, 214, 0.18), transparent 26%),
+    linear-gradient(135deg, #f5efe6 0%, #f7f9fc 48%, #eef4f8 100%);
+}
+
+.hero-panel {
+  padding: 36px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(27, 47, 69, 0.08);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 80px rgba(30, 55, 90, 0.08);
+}
+
+.eyebrow {
+  margin-bottom: 14px;
+  color: #b45a2b;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  font-weight: 700;
+}
+
+.hero-panel h1 {
+  max-width: 520px;
+  margin-bottom: 18px;
+  color: #18263a;
+  font-size: 48px;
+  line-height: 1.1;
+}
+
+.hero-copy {
+  max-width: 560px;
+  color: #516173;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.feature-grid {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.feature-card {
+  padding: 18px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffdf9 0%, #ffffff 100%);
+  border: 1px solid rgba(180, 90, 43, 0.12);
+}
+
+.feature-card strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #1a2a3f;
+  font-size: 16px;
+}
+
+.feature-card span {
+  color: #6a7787;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.login-card {
+  align-self: center;
+  border: none;
+  border-radius: 28px;
+  box-shadow: 0 24px 60px rgba(36, 50, 66, 0.12);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.header-title {
+  color: #192739;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.header-desc {
+  margin-top: 8px;
+  color: #6f7b8a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.action-btn {
+  width: 100%;
+  height: 44px;
+  margin-top: 8px;
+  border-radius: 14px;
+}
+
+.secondary-btn {
+  margin-left: 0;
+  margin-top: 12px;
+}
+
+.switch-tip {
+  margin-top: 18px;
+  text-align: center;
+  color: #7b8592;
+  font-size: 14px;
+}
+
+@media (max-width: 960px) {
+  .login-shell {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .hero-panel h1 {
+    font-size: 36px;
+  }
+
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+}

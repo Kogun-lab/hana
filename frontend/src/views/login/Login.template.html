@@ -1,0 +1,107 @@
+<div class="login-shell">
+  <div class="hero-panel">
+    <p class="eyebrow">GMALL CLOUD</p>
+    <h1>电商前后台一体化演示台</h1>
+    <p class="hero-copy">
+      前台负责商品浏览与经营洞察，后台负责商品运营与状态管理，
+      当前版本统一通过 Spring Cloud Gateway 接入微服务。
+    </p>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <strong>前台</strong>
+        <span>商品列表、品牌筛选、详情速览</span>
+      </div>
+      <div class="feature-card">
+        <strong>后台</strong>
+        <span>商品管理、上下架操作、数据容错</span>
+      </div>
+      <div class="feature-card">
+        <strong>网关</strong>
+        <span>统一走 `localhost:10010` 服务入口</span>
+      </div>
+    </div>
+  </div>
+
+  <el-card class="login-card" shadow="never">
+    <template #header>
+      <div class="card-header">
+        <div>
+          <p class="header-title">{{ isLogin ? '账户登录' : '新用户注册' }}</p>
+          <p class="header-desc">支持真实接口，用户服务异常时可直接访客进入演示台。</p>
+        </div>
+        <el-tag type="warning" effect="plain">Gateway</el-tag>
+      </div>
+    </template>
+
+    <el-form
+      v-if="isLogin"
+      ref="loginFormRef"
+      :model="loginForm"
+      :rules="loginRules"
+      label-position="top"
+    >
+      <el-form-item label="用户名" prop="username">
+        <el-input v-model="loginForm.username" placeholder="例如：admin" clearable />
+      </el-form-item>
+      <el-form-item label="密码" prop="password">
+        <el-input
+          v-model="loginForm.password"
+          type="password"
+          placeholder="请输入密码"
+          show-password
+          clearable
+        />
+      </el-form-item>
+      <el-button class="action-btn" type="primary" :loading="loading" @click="handleLogin">
+        登录进入
+      </el-button>
+      <el-button class="action-btn secondary-btn" @click="handleGuestEnter">
+        访客进入
+      </el-button>
+      <div class="switch-tip">
+        还没有账号？
+        <el-link type="primary" @click="switchMode">立即注册</el-link>
+      </div>
+    </el-form>
+
+    <el-form
+      v-else
+      ref="registerFormRef"
+      :model="registerForm"
+      :rules="registerRules"
+      label-position="top"
+    >
+      <el-form-item label="用户名" prop="username">
+        <el-input v-model="registerForm.username" placeholder="请输入用户名" clearable />
+      </el-form-item>
+      <el-form-item label="昵称" prop="nickname">
+        <el-input v-model="registerForm.nickname" placeholder="请输入昵称" clearable />
+      </el-form-item>
+      <el-form-item label="密码" prop="password">
+        <el-input
+          v-model="registerForm.password"
+          type="password"
+          placeholder="请输入密码"
+          show-password
+          clearable
+        />
+      </el-form-item>
+      <el-form-item label="确认密码" prop="confirmPassword">
+        <el-input
+          v-model="registerForm.confirmPassword"
+          type="password"
+          placeholder="请再次输入密码"
+          show-password
+          clearable
+        />
+      </el-form-item>
+      <el-button class="action-btn" type="primary" :loading="loading" @click="handleRegister">
+        注册账户
+      </el-button>
+      <div class="switch-tip">
+        已有账号？
+        <el-link type="primary" @click="switchMode">返回登录</el-link>
+      </div>
+    </el-form>
+  </el-card>
+</div>

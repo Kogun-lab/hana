@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数据中台面试笔记</title>
+  <style>
+    :root {
+      --bg: #f7f4ec;
+      --paper: #fffdf8;
+      --ink: #1f2937;
+      --muted: #4b5563;
+      --line: #d9cdb5;
+      --accent: #a96f2c;
+      --accent-soft: #f5ead5;
+      --accent-2: #ddeaf6;
+      --accent-3: #e6f0e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #efe7d8 0%, var(--bg) 220px);
+      color: var(--ink);
+      font: 15px/1.7 "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    }
+    .page {
+      width: 1120px;
+      margin: 32px auto 48px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 40px 44px 56px;
+      box-shadow: 0 12px 32px rgba(55, 65, 81, 0.08);
+    }
+    h1, h2, h3 { margin: 0 0 12px; line-height: 1.3; }
+    h1 { font-size: 34px; }
+    h2 { font-size: 22px; margin-top: 28px; }
+    h3 { font-size: 17px; margin-top: 18px; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px 22px; }
+    li { margin: 4px 0; }
+    .lead {
+      color: var(--muted);
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-top: 18px;
+      background: #fffdfa;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #80511e;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 16px 0 4px;
+    }
+    .node {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      min-width: 120px;
+      background: #fff;
+      text-align: center;
+      font-weight: 600;
+    }
+    .a { background: var(--accent-soft); }
+    .b { background: var(--accent-2); }
+    .c { background: var(--accent-3); }
+    .arrow {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .quote {
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: #faf6ee;
+      border-left: 4px solid var(--accent);
+      color: #5b4a37;
+    }
+    .kpi {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .kpi .item {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+    }
+    .kpi .item strong {
+      display: block;
+      font-size: 22px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .footer {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    @media print {
+      body { background: #fff; }
+      .page {
+        width: auto;
+        margin: 0;
+        border: 0;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="tag">Interview Notes</div>
+    <h1>数据中台面试笔记</h1>
+    <p class="lead">主题：一个同时覆盖离线、项目实施、数据质量管理的数据中台，应该具备什么结构、能力和落地方式。</p>
+
+    <section class="card">
+      <h2>1. 一句话定义</h2>
+      <p>数据中台不是单个报表系统，也不是单个数仓，而是一套把数据从接入、开发、建模、治理到服务输出标准化的平台能力。</p>
+    </section>
+
+    <section class="card">
+      <h2>2. 核心分层</h2>
+      <div class="grid">
+        <div>
+          <h3>数据接入层</h3>
+          <ul>
+            <li>数据库采集：MySQL、Oracle、SQL Server</li>
+            <li>消息流接入：Kafka、RocketMQ</li>
+            <li>日志接入：埋点、应用日志、行为日志</li>
+            <li>文件接入：Excel、CSV、接口文件</li>
+            <li>第三方系统接入：ERP、CRM、WMS、MES</li>
+          </ul>
+        </div>
+        <div>
+          <h3>数据开发层</h3>
+          <ul>
+            <li>离线链路：ODS - DWD - DWS - ADS</li>
+            <li>实时链路：实时 ODS、实时明细、实时聚合</li>
+            <li>任务编排、调度依赖、参数管理</li>
+            <li>开发、测试、生产环境分层</li>
+          </ul>
+        </div>
+        <div>
+          <h3>资产与模型层</h3>
+          <ul>
+            <li>统一维度模型</li>
+            <li>指标体系</li>
+            <li>标签体系</li>
+            <li>主数据管理</li>
+            <li>元数据与血缘分析</li>
+          </ul>
+        </div>
+        <div>
+          <h3>数据服务层</h3>
+          <ul>
+            <li>BI 报表</li>
+            <li>指标服务</li>
+            <li>标签服务</li>
+            <li>数据查询 API</li>
+            <li>实时看板与导出服务</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. 离线、实施、质量如何放在一起</h2>
+      <div class="flow">
+        <div class="node a">业务系统</div>
+        <div class="arrow">→</div>
+        <div class="node a">数据接入</div>
+        <div class="arrow">→</div>
+        <div class="node b">离线/实时开发</div>
+        <div class="arrow">→</div>
+        <div class="node b">模型资产</div>
+        <div class="arrow">→</div>
+        <div class="node c">数据服务</div>
+      </div>
+      <div class="quote">
+        横向始终贯穿三件事：数据质量、权限治理、项目实施交付。
+      </div>
+      <h3>离线</h3>
+      <p>解决稳定分析、历史沉淀、主题报表和管理看板，重点是调度稳定、分层清晰、口径统一。</p>
+      <h3>实施项目</h3>
+      <p>解决“平台能力怎么在具体客户或业务场景里落地”，重点是源系统梳理、字段映射、主题域设计、报表交付和验收上线。</p>
+      <h3>数据质量管理</h3>
+      <p>解决“数据能不能被信任”，重点是完整性、准确性、一致性、及时性、唯一性和异常波动监控。</p>
+    </section>
+
+    <section class="card">
+      <h2>4. 数据质量管理应该包含什么</h2>
+      <div class="kpi">
+        <div class="item">
+          <strong>完整性</strong>
+          是否缺表、缺分区、缺字段、缺天数据
+        </div>
+        <div class="item">
+          <strong>准确性</strong>
+          金额、数量、口径、转换逻辑是否正确
+        </div>
+        <div class="item">
+          <strong>一致性</strong>
+          多系统之间、上下游之间是否对得上
+        </div>
+        <div class="item">
+          <strong>及时性</strong>
+          是否在 SLA 时间内产出
+        </div>
+      </div>
+      <ul>
+        <li>规则校验：空值率、重复值、主外键关系、枚举值范围</li>
+        <li>对账机制：源表与目标表、业务系统与中台结果对账</li>
+        <li>异常预警：波动过大、任务延迟、数据突然归零</li>
+        <li>闭环管理：发现问题、定位根因、责任归属、修复验证</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>5. 实施型数据中台和纯平台型的区别</h2>
+      <ul>
+        <li>纯平台型更关注功能完备性，例如调度、建模、血缘、权限。</li>
+        <li>实施型更关注交付模板化、行业经验沉淀和项目可复制性。</li>
+        <li>实施项目通常需要行业模型、标准报表模板、字段映射模板、上线验收流程。</li>
+        <li>真正能落地的中台，不只是有平台，还要能形成“平台 + 方法 + 模板 + 项目交付”的组合能力。</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>6. 面试时可以怎么讲</h2>
+      <ol>
+        <li>先给定义：数据中台是数据能力的平台化、标准化和服务化。</li>
+        <li>再讲分层：接入层、开发层、资产层、服务层、治理层、运维实施层。</li>
+        <li>再讲离线和实时的区别：离线解决稳定分析，实时解决及时响应。</li>
+        <li>再讲质量体系：没有质量管理，报表再多也不能叫成熟中台。</li>
+        <li>最后讲实施：真正的中台价值在于能复制、能交付、能沉淀行业方案。</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>7. 一段可直接复述的话</h2>
+      <p>我理解的数据中台，不只是做几个数据接口或者几张报表，而是把数据接入、开发、建模、治理和服务形成统一体系。离线链路负责稳定分析和历史沉淀，实时链路负责及时感知和业务响应，数据质量体系保证结果可信，而实施能力决定这套平台能不能真正落地到项目里。所以一个成熟的数据中台，本质上应该同时具备平台能力、治理能力和交付能力。</p>
+    </section>
+
+    <p class="footer">后续面试笔记统一放在 /interview-notes 目录，优先保留通用总结，不记录临时配置问题。</p>
+  </main>
+</body>
+</html>

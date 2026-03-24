@@ -1,0 +1,373 @@
+<Login
+  v-if="!ready"
+  @login-success="handleLoginSuccess"
+  @guest-enter="handleGuestEnter"
+/>
+
+<div v-else class="app-shell">
+  <aside class="sidebar">
+    <div class="brand-block">
+      <p class="brand-kicker">GMALL</p>
+      <h2>Commerce Console</h2>
+      <span>{{ accountLabel }}</span>
+    </div>
+
+    <div class="nav-group">
+      <button
+        class="nav-item"
+        :class="{ active: currentView === 'storefront' }"
+        @click="currentView = 'storefront'"
+      >
+        前台总览
+      </button>
+      <button
+        class="nav-item"
+        :class="{ active: currentView === 'admin' }"
+        @click="currentView = 'admin'"
+      >
+        后台运营
+      </button>
+    </div>
+
+    <div class="status-panel">
+      <p>服务入口</p>
+      <strong>http://localhost:10010</strong>
+      <span>前端已统一切到 Gateway。</span>
+    </div>
+
+    <el-button class="logout-btn" plain @click="logout">退出当前会话</el-button>
+  </aside>
+
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <p class="page-tag">{{ currentView === 'storefront' ? 'STOREFRONT' : 'ADMIN OPS' }}</p>
+        <h1>{{ currentView === 'storefront' ? '电商前台' : '电商后台' }}</h1>
+        <p>{{ currentView === 'storefront' ? storefrontSummary : adminSummary }}</p>
+      </div>
+      <div class="header-actions">
+        <el-tag type="info" effect="plain">商品 {{ products.length }}</el-tag>
+        <el-tag type="success" effect="plain">在售 {{ saleCount }}</el-tag>
+        <el-tag type="warning" effect="plain">品牌 {{ brands.length }}</el-tag>
+      </div>
+    </header>
+
+    <section v-if="currentView === 'storefront'" class="page-body">
+      <div class="hero-grid">
+        <article class="hero-card hero-card-main">
+          <p class="hero-label">本期主推</p>
+          <h3>{{ featuredProduct?.skuName || '加载中' }}</h3>
+          <p>{{ featuredProduct?.trademarkName || '品牌数据加载中' }}</p>
+          <strong>{{ formatPrice(featuredProduct?.price) }}</strong>
+          <el-button type="primary" round @click="openProduct(featuredProduct)">
+            查看商品详情
+          </el-button>
+        </article>
+        <article class="hero-card metric-card">
+          <span>已接入品牌</span>
+          <strong>{{ brands.length }}</strong>
+        </article>
+        <article class="hero-card metric-card">
+          <span>在售商品</span>
+          <strong>{{ saleCount }}</strong>
+        </article>
+        <article class="hero-card metric-card">
+          <span>购物车金额</span>
+          <strong>{{ formatPrice(cartOverview.checkedAmount) }}</strong>
+        </article>
+      </div>
+
+      <section class="filter-panel">
+        <el-input
+          v-model="filters.keyword"
+          placeholder="搜索商品名称"
+          clearable
+          @keyup.enter="handleStorefrontSearch"
+        />
+        <el-select v-model="filters.tmId" clearable placeholder="品牌筛选">
+          <el-option
+            v-for="brand in brands"
+            :key="brand.id"
+            :label="brand.name"
+            :value="brand.id"
+          />
+        </el-select>
+        <el-select v-model="filters.sale" clearable placeholder="销售状态">
+          <el-option label="在售" value="1" />
+          <el-option label="停售" value="0" />
+        </el-select>
+        <el-button type="primary" @click="handleStorefrontSearch">更新列表</el-button>
+      </section>
+
+      <section class="store-layout">
+        <div class="product-grid">
+          <article
+            v-for="item in products"
+            :key="item.id"
+            class="product-card"
+            @click="openProduct(item)"
+          >
+            <img :src="item.defaultImage" :alt="item.skuName">
+            <div class="card-content">
+              <div class="card-top">
+                <el-tag size="small" effect="plain">{{ item.trademarkName }}</el-tag>
+                <el-tag size="small" :type="item.sale ? 'success' : 'info'">
+                  {{ item.sale ? '在售' : '停售' }}
+                </el-tag>
+              </div>
+              <h3>{{ item.skuName }}</h3>
+              <strong>{{ formatPrice(item.price) }}</strong>
+            </div>
+          </article>
+        </div>
+
+        <aside class="detail-panel">
+          <div class="detail-header">
+            <p>商品详情</p>
+            <el-button text type="primary" @click="loadProductDetail(selectedProductId)">
+              刷新
+            </el-button>
+          </div>
+          <template v-if="productDetail">
+            <img class="detail-image" :src="productDetail.defaultImage" :alt="productDetail.skuName">
+            <h3>{{ productDetail.skuName }}</h3>
+            <p>{{ productDetail.skuDesc }}</p>
+            <div class="detail-meta">
+              <span>品牌：{{ productDetail.trademarkName }}</span>
+              <span>类目ID：{{ productDetail.category3Id }}</span>
+              <span>状态：{{ productDetail.sale ? '在售' : '停售' }}</span>
+            </div>
+            <strong>{{ formatPrice(productDetail.price) }}</strong>
+          </template>
+          <el-empty v-else description="请选择一个商品查看详情" />
+
+          <div class="cart-panel">
+            <div class="detail-header">
+              <p>购物车概览</p>
+              <el-tag size="small" type="warning">userId=1</el-tag>
+            </div>
+            <div class="cart-metrics">
+              <span>商品数 {{ cartOverview.itemCount }}</span>
+              <span>勾选数 {{ cartOverview.checkedItemCount }}</span>
+              <span>合计 {{ formatPrice(cartOverview.checkedAmount) }}</span>
+            </div>
+            <div v-if="cartOverview.items?.length" class="cart-items">
+              <div v-for="item in cartOverview.items" :key="item.id" class="cart-item">
+                <img :src="item.imgUrl" :alt="item.skuName">
+                <div>
+                  <strong>{{ item.skuName }}</strong>
+                  <span>{{ item.skuNum }} 件 / {{ formatPrice(item.lineAmount) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <el-pagination
+        layout="prev, pager, next, total"
+        :current-page="productPage.pageNo"
+        :page-size="productPage.pageSize"
+        :total="productPage.total"
+        @current-change="handleProductPageChange"
+      />
+    </section>
+
+    <section v-else class="page-body">
+      <div class="admin-grid">
+        <article class="admin-card">
+          <div class="detail-header">
+            <p>后台统计</p>
+            <el-button text type="primary" @click="loadAdminDashboard">刷新</el-button>
+          </div>
+          <div v-if="adminDashboardError" class="error-box">
+            {{ adminDashboardError }}
+          </div>
+          <div v-else class="dashboard-metrics">
+            <div class="metric-tile">
+              <span>用户总数</span>
+              <strong>{{ adminDashboard.userTotal ?? '--' }}</strong>
+            </div>
+            <div class="metric-tile">
+              <span>商品总数</span>
+              <strong>{{ adminDashboard.productTotal ?? '--' }}</strong>
+            </div>
+            <div class="metric-tile">
+              <span>在售商品</span>
+              <strong>{{ adminDashboard.saleProductTotal ?? '--' }}</strong>
+            </div>
+            <div class="metric-tile">
+              <span>订单总数</span>
+              <strong>{{ adminDashboard.orderTotal ?? '--' }}</strong>
+            </div>
+            <div class="metric-tile">
+              <span>已支付订单</span>
+              <strong>{{ adminDashboard.paidOrderTotal ?? '--' }}</strong>
+            </div>
+            <div class="metric-tile">
+              <span>成交金额</span>
+              <strong>{{ formatPrice(adminDashboard.orderAmountTotal) }}</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="admin-card admin-table-card">
+          <div class="detail-header">
+            <p>商品管理</p>
+            <el-button text type="primary" @click="loadAdminProducts">刷新</el-button>
+          </div>
+          <div class="table-toolbar">
+            <el-input
+              v-model="adminFilters.keyword"
+              placeholder="搜索后台商品"
+              clearable
+              @keyup.enter="handleAdminSearch"
+            />
+            <el-select v-model="adminFilters.tmId" clearable placeholder="品牌">
+              <el-option
+                v-for="brand in brands"
+                :key="brand.id"
+                :label="brand.name"
+                :value="brand.id"
+              />
+            </el-select>
+            <el-select v-model="adminFilters.sale" clearable placeholder="状态">
+              <el-option label="在售" value="1" />
+              <el-option label="停售" value="0" />
+            </el-select>
+            <el-button type="primary" @click="handleAdminSearch">筛选</el-button>
+          </div>
+          <el-table :data="adminProducts" stripe>
+            <el-table-column prop="id" label="ID" width="80" />
+            <el-table-column prop="skuName" label="商品名称" min-width="280" show-overflow-tooltip />
+            <el-table-column prop="trademarkName" label="品牌" width="120" />
+            <el-table-column label="价格" width="120">
+              <template #default="{ row }">
+                {{ formatPrice(row.price) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="状态" width="100">
+              <template #default="{ row }">
+                <el-tag :type="row.sale ? 'success' : 'info'">{{ row.sale ? '在售' : '停售' }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="120">
+              <template #default="{ row }">
+                <el-button
+                  size="small"
+                  :type="row.sale ? 'warning' : 'success'"
+                  @click="handleToggleSale(row)"
+                >
+                  {{ row.sale ? '下架' : '上架' }}
+                </el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+          <el-pagination
+            layout="prev, pager, next, total"
+            :current-page="adminProductPage.pageNo"
+            :page-size="adminProductPage.pageSize"
+            :total="adminProductPage.total"
+            @current-change="handleAdminProductPageChange"
+          />
+        </article>
+
+        <article class="admin-card admin-table-card">
+          <div class="detail-header">
+            <p>订单管理</p>
+            <el-button text type="primary" @click="loadOrders">刷新</el-button>
+          </div>
+          <div class="table-toolbar compact-toolbar">
+            <el-select v-model="orderFilters.status" clearable placeholder="订单状态">
+              <el-option label="1001" value="1001" />
+              <el-option label="1002" value="1002" />
+              <el-option label="1003" value="1003" />
+              <el-option label="1004" value="1004" />
+              <el-option label="1005" value="1005" />
+            </el-select>
+            <el-button type="primary" @click="handleOrderSearch">筛选</el-button>
+          </div>
+          <el-table :data="orders" stripe empty-text="当前没有订单数据">
+            <el-table-column prop="id" label="订单ID" width="100" />
+            <el-table-column prop="consignee" label="收货人" width="140" />
+            <el-table-column prop="orderStatus" label="状态" width="140" />
+            <el-table-column label="金额" width="120">
+              <template #default="{ row }">
+                {{ formatPrice(row.totalAmount) }}
+              </template>
+            </el-table-column>
+              <el-table-column prop="createTime" label="创建时间" min-width="180" />
+            <el-table-column label="详情" width="120">
+              <template #default="{ row }">
+                <el-button size="small" type="primary" plain @click="openOrderDetail(row)">
+                  查看详情
+                </el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+          <el-pagination
+            layout="prev, pager, next, total"
+            :current-page="adminOrderPage.pageNo"
+            :page-size="adminOrderPage.pageSize"
+            :total="adminOrderPage.total"
+            @current-change="handleAdminOrderPageChange"
+          />
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<el-drawer
+  v-model="orderDetailVisible"
+  title="订单详情"
+  size="420px"
+>
+  <div v-if="orderDetail" class="order-detail-grid">
+    <div class="order-detail-item">
+      <span>订单号</span>
+      <strong>{{ orderDetail.id }}</strong>
+    </div>
+    <div class="order-detail-item">
+      <span>用户ID</span>
+      <strong>{{ orderDetail.userId }}</strong>
+    </div>
+    <div class="order-detail-item">
+      <span>收货人</span>
+      <strong>{{ orderDetail.consignee }}</strong>
+    </div>
+    <div class="order-detail-item">
+      <span>联系电话</span>
+      <strong>{{ orderDetail.consigneeTel || '--' }}</strong>
+    </div>
+    <div class="order-detail-item">
+      <span>订单状态</span>
+      <strong>{{ orderDetail.orderStatus || '--' }}</strong>
+    </div>
+    <div class="order-detail-item">
+      <span>流程状态</span>
+      <strong>{{ orderDetail.processStatus || '--' }}</strong>
+    </div>
+    <div class="order-detail-item">
+      <span>支付方式</span>
+      <strong>{{ orderDetail.paymentWay || '--' }}</strong>
+    </div>
+    <div class="order-detail-item">
+      <span>订单金额</span>
+      <strong>{{ formatPrice(orderDetail.totalAmount) }}</strong>
+    </div>
+    <div class="order-detail-item full">
+      <span>收货地址</span>
+      <strong>{{ orderDetail.deliveryAddress || '--' }}</strong>
+    </div>
+    <div class="order-detail-item full">
+      <span>订单备注</span>
+      <strong>{{ orderDetail.orderComment || '--' }}</strong>
+    </div>
+    <div class="order-detail-item full">
+      <span>物流单号</span>
+      <strong>{{ orderDetail.trackingNo || '--' }}</strong>
+    </div>
+  </div>
+  <el-empty v-else description="暂无订单详情" />
+</el-drawer>

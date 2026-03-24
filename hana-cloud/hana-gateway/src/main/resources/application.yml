@@ -1,0 +1,52 @@
+server:
+  port: 10010
+
+spring:
+  application:
+    name: hana-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns:
+              - "http://localhost:*"
+              - "http://127.0.0.1:*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+      routes:
+        - id: user-service
+          uri: lb://hana-user-service
+          predicates:
+            - Path=/api/user/**
+        - id: product-service
+          uri: lb://hana-product-service
+          predicates:
+            - Path=/api/product/**
+        - id: order-service
+          uri: lb://hana-order-service
+          predicates:
+            - Path=/api/order/**
+        - id: admin-service
+          uri: lb://hana-admin-service
+          predicates:
+            - Path=/api/admin/**
+
+jwt:
+  secret: demo-jwt-secret-key-2024-must-be-at-least-256-bits-long
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway

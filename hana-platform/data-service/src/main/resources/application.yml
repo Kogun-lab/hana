@@ -1,0 +1,21 @@
+server:
+  port: 8082
+
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: data-platform-group
+      custom-group-id: custom-topic-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+clickhouse:
+  url: jdbc:clickhouse://localhost:8123/hana
+  username: default
+  password: '000000'
+
+topics:
+  user: user
+  custom: custom

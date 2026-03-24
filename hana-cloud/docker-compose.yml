@@ -1,0 +1,165 @@
+services:
+
+  # ==================== Nacos（注册中心 + 配置中心）====================
+  nacos:
+    image: nacos/nacos-server:v2.2.3
+    container_name: nacos
+    platform: linux/amd64
+    environment:
+      MODE: standalone
+      SPRING_DATASOURCE_PLATFORM: mysql
+      MYSQL_SERVICE_HOST: mysql
+      MYSQL_SERVICE_PORT: 3306
+      MYSQL_SERVICE_DB_NAME: nacos
+      MYSQL_SERVICE_USER: root
+      MYSQL_SERVICE_PASSWORD: '000000'
+      MYSQL_SERVICE_DB_PARAM: characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true
+      NACOS_AUTH_ENABLE: 'false'
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    volumes:
+      - nacos_logs:/home/nacos/logs
+    restart: unless-stopped
+
+  # ==================== MySQL（Nacos 元数据库）====================
+  mysql:
+    image: mysql:8.0
+    container_name: nacos-mysql
+    platform: linux/amd64
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: '000000'
+      MYSQL_DATABASE: nacos
+      MYSQL_ROOT_HOST: '%'
+    command: --default-authentication-plugin=mysql_native_password
+    volumes:
+      - nacos_mysql_data:/var/lib/mysql
+    restart: unless-stopped
+
+  # ==================== Sentinel ====================
+  sentinel:
+    image: bladex/sentinel-dashboard:1.8.6
+    container_name: sentinel
+    platform: linux/amd64
+    ports:
+      - "8858:8858"
+    environment:
+      JAVA_OPT: "-Dserver.port=8858 -Dcsp.sentinel.dashboard.server=localhost:8858 -Dproject.name=sentinel-dashboard"
+    restart: unless-stopped
+
+  # ==================== Seata ====================
+  seata:
+    image: seataio/seata-server:1.7.0
+    container_name: seata
+    platform: linux/amd64
+    ports:
+      - "7091:7091"
+      - "8091:8091"
+    environment:
+      SEATA_IP: 127.0.0.1
+      SEATA_PORT: 8091
+      STORE_MODE: db
+      SEATA_CONFIG_NAME: file:/root/seata-config/registry
+    volumes:
+      - seata_data:/root/seata
+    restart: unless-stopped
+
+  # ==================== RocketMQ NameServer ====================
+  rocketmq-namesrv:
+    image: apache/rocketmq:5.1.4
+    container_name: rocketmq-namesrv
+    platform: linux/amd64
+    command: sh mqnamesrv
+    ports:
+      - "9876:9876"
+    volumes:
+      - rocketmq_namesrv_logs:/home/rocketmq/logs
+    restart: unless-stopped
+
+  # ==================== RocketMQ Broker ====================
+  rocketmq-broker:
+    image: apache/rocketmq:5.1.4
+    container_name: rocketmq-broker
+    platform: linux/amd64
+    command: sh mqbroker -n rocketmq-namesrv:9876 autoCreateTopicEnable=true
+    depends_on:
+      - rocketmq-namesrv
+    ports:
+      - "10909:10909"
+      - "10911:10911"
+    environment:
+      JAVA_OPT_EXT: "-Duser.home=/home/rocketmq"
+    volumes:
+      - rocketmq_broker_logs:/home/rocketmq/logs
+      - rocketmq_broker_store:/home/rocketmq/store
+    restart: unless-stopped
+
+  # ==================== RocketMQ Dashboard ====================
+  rocketmq-dashboard:
+    image: apacherocketmq/rocketmq-dashboard:latest
+    container_name: rocketmq-dashboard
+    platform: linux/amd64
+    depends_on:
+      - rocketmq-namesrv
+    ports:
+      - "9877:8080"
+    environment:
+      JAVA_OPTS: "-Drocketmq.namesrv.addr=rocketmq-namesrv:9876"
+    restart: unless-stopped
+
+  # ==================== MinIO ====================
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    platform: linux/amd64
+    command: server /data --console-address ":9001"
+    ports:
+      - "9010:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+
+  # ==================== Elasticsearch ====================
+  elasticsearch:
+    image: elasticsearch:8.12.1
+    container_name: elasticsearch
+    platform: linux/amd64
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    environment:
+      discovery.type: single-node
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+      xpack.security.enabled: 'false'
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    restart: unless-stopped
+
+  # ==================== Kibana ====================
+  kibana:
+    image: kibana:8.12.1
+    container_name: kibana
+    platform: linux/amd64
+    depends_on:
+      - elasticsearch
+    ports:
+      - "5601:5601"
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    restart: unless-stopped
+
+volumes:
+  nacos_logs:
+  nacos_mysql_data:
+  seata_data:
+  rocketmq_namesrv_logs:
+  rocketmq_broker_logs:
+  rocketmq_broker_store:
+  minio_data:
+  es_data:

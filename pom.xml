@@ -5,16 +5,17 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>org.example</groupId>
-    <artifactId>gmall</artifactId>
+    <artifactId>hana</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>gmall</name>
-    <description>Parent build for gmall-fullstack and gmall-platform</description>
+    <name>hana</name>
+    <description>Parent build for hana-cloud and hana-platform</description>
 
     <modules>
-        <module>gmall-fullstack</module>
-        <module>gmall-platform</module>
+        <module>hana-cloud</module>
+        
+        <module>hana-platform</module>
     </modules>
 
     <properties>
